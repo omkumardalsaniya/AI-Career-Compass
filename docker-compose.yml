@@ -1,0 +1,58 @@
+version: '3.8'
+
+services:
+  # Database Service (PostgreSQL for production-like builds)
+  db:
+    image: postgres:15-alpine
+    container_name: career_compass_db
+    restart: always
+    environment:
+      POSTGRES_DB: career_compass
+      POSTGRES_USER: compass_user
+      POSTGRES_PASSWORD: compass_secure_password_99
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U compass_user -d career_compass"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # FastAPI Backend Service
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: career_compass_backend
+    restart: always
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql://compass_user:compass_secure_password_99@db:5432/career_compass
+      - JWT_SECRET=556cc6b5efc1c9c7457a1b0235914fa6b225914c6e932b1ffcbef68631b14dae
+      - ACCESS_TOKEN_EXPIRE_MINUTES=60
+      # Change API Key to actual OpenAI/Gemini Key in production env
+      - OPENAI_API_KEY=mock-key-or-actual-key
+    volumes:
+      - backend_chromadb_store:/app/vectordb
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # React Frontend Service (Nginx)
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: career_compass_frontend
+    restart: always
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
+  backend_chromadb_store:
