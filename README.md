@@ -1,4 +1,4 @@
-# AI Career Compass 🧭
+# AI Career Compass🧭
 ### *Your Personalized AI-Powered Career Coach & Placement Mentor*
 
 AI Career Compass is a flagship, placement-ready web application built to help final-year engineering students transition smoothly into the tech industry. It uses machine learning to recommend career paths, parses resumes using NLP to compute ATS-friendly scoring, generates step-by-step roadmaps, and simulates mock interviews with instant AI feedback using a local Retrieval-Augmented Generation (RAG) chatbot.
